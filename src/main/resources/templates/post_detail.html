@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title} + ' - 去野去发现'"></title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: '171a57ba21ac1b2167eb92ddb0a80b3d', // ⬅️ 如果有安全密钥请填这里，没有则保持原样
+        };
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=fafa40fa7336d788313790df49f010d7&plugin=AMap.PlaceSearch,AMap.Driving"></script>
+
+    <style>
+        :root {
+            --primary-glow: conic-gradient(from 180deg at 50% 50%, #16abff33 0deg, #0885ff33 55deg, #54d6ff33 120deg, #0071ff33 160deg, transparent 360deg);
+            --accent-color: #007aff;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8faff; color: #1a1a1a; overflow-x: hidden; }
+        body::before { content: ""; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: var(--primary-glow); filter: blur(80px); z-index: -1; animation: rotateGlow 25s linear infinite; }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .hero-img-box { position: relative; height: 400px; overflow: hidden; border-radius: 0 0 50px 50px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .glass-card { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 30px; padding: 40px; margin-bottom: 30px; }
+        .post-title { font-size: 2.8rem; font-weight: 800; letter-spacing: -2px; }
+        .btn-action { background: var(--accent-color); color: white; border: none; border-radius: 50px; padding: 12px 30px; font-weight: 700; transition: 0.3s; box-shadow: 0 10px 20px rgba(0, 122, 255, 0.2); }
+        .btn-action:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 122, 255, 0.3); }
+        #detail-map { width: 100%; height: 320px; border-radius: 20px; border: 1px solid #fff; }
+        .comment-bubble { background: white; border-radius: 20px; padding: 15px 20px; margin-bottom: 10px; border: 1px solid rgba(0,0,0,0.03); transition: 0.3s; }
+        .comment-bubble:hover { transform: translateX(5px); }
+        #nearby-list { max-height: 250px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar py-3 bg-white shadow-sm mb-0">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">帅豪<span style="color: #1a1a1a;">带你嗨</span></a>
+    </div>
+</nav>
+
+<div class="hero-img-box" data-aos="zoom-out">
+    <img th:src="${post.imageUrl ?: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200'}" style="width:100%; height:100%; object-fit:cover;">
+</div>
+
+<div class="container" style="margin-top: -80px; position: relative; z-index: 10;">
+    <div class="row">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="glass-card">
+                <a href="/" class="btn btn-light btn-sm rounded-pill mb-4 px-3 text-muted fw-bold">← 返回广场</a>
+                <h1 class="post-title" th:text="${post.title}">标题</h1>
+                <div class="mb-4 d-flex align-items-center gap-3">
+                    <span class="badge bg-primary rounded-pill px-3 py-2">📍 [[${post.location}]]</span>
+                    <span class="text-muted fw-bold">👤 [[${post.author}]]</span>
+                </div>
+                <div class="content-body" style="line-height: 2; font-size: 1.15rem; color:#333; white-space: pre-wrap;" th:text="${post.content}">内容</div>
+                <div class="mt-5 pt-4 border-top">
+                    <button class="btn btn-action" th:onclick="'handleLike(' + ${post.id} + ')'">❤️ 赞同 <span id="like-count" th:text="${post.likeCount ?: 0}">0</span></button>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h5 class="fw-bold mb-4">💬 驴友互动</h5>
+                <!-- 新代码 -->
+                <form th:action="@{'/post/' + ${post.id} + '/comment'}" method="post" class="mb-5" sec:authorize="isAuthenticated()">
+                    <div class="position-relative">
+                        <textarea name="content" class="form-control rounded-4 p-3 border-0 shadow-sm" rows="3" placeholder="我也想说两句..."></textarea>
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill position-absolute" style="bottom: 10px; right: 10px;">发布</button>
+                    </div>
+                </form>
+                <div th:each="comment : ${comments}" class="comment-bubble">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong class="text-primary small" th:text="${comment.author}"></strong>
+                    </div>
+                    <span class="text-secondary small" th:text="${comment.content}"></span>
+                </div>
+                <div th:if="${#lists.isEmpty(comments)}" class="text-center py-4 text-muted small">快来发布第一条评论吧 🛋️</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="glass-card p-4">
+                <h6 class="fw-bold mb-3">🧭 目的地地图</h6>
+                <div id="detail-map"></div>
+                <div class="mt-4">
+                    <h6 class="fw-bold small mb-3">周边推荐 (5km)</h6>
+                    <div id="nearby-list" class="list-group list-group-flush rounded-4 overflow-hidden shadow-sm">
+                    </div>
+                </div>
+                <button onclick="planRoute()" class="btn btn-outline-primary w-100 mt-4 rounded-pill py-2 fw-bold">开启路径规划</button>
+                <div id="route-panel" class="mt-3 small text-muted"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script th:inline="javascript">
+    AOS.init({ duration: 1000, once: true });
+
+    var locationName = [[${post.location}]];
+    var map, ps;
+
+    // 1. 初始化地图
+    map = new AMap.Map('detail-map', {
+        zoom: 13,
+        center: [116.397, 39.908]
+    });
+
+    // 2. 搜索逻辑
+    ps = new AMap.PlaceSearch({ map: map, pageSize: 5 });
+    if(locationName) {
+        ps.search(locationName, function(status, result) {
+            if (status === 'complete' && result.poiList.pois.length > 0) {
+                var target = result.poiList.pois[0];
+                map.setCenter(target.location);
+                loadNearby(target.location);
+            }
+        });
+    }
+
+    // 3. 周边推荐
+    function loadNearby(center) {
+        var nearbyPs = new AMap.PlaceSearch({
+            type: '风景名胜|餐饮服务',
+            pageSize: 4,
+            map: map,
+            panel: "nearby-list"
+        });
+        nearbyPs.searchNearBy('', center, 5000);
+    }
+
+    // 4. 路线规划
+    function planRoute() {
+        AMap.plugin('AMap.Driving', function() {
+            var driving = new AMap.Driving({
+                map: map,
+                panel: "route-panel"
+            });
+            driving.search([{ keyword: '当前位置' }, { keyword: locationName }]);
+        });
+    }
+
+    // 5. 点赞
+    function handleLike(postId) {
+        fetch('/post/like/' + postId, { method: 'POST' })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById('like-count').innerText = data;
+            });
+    }
+</script>
+
+</body>
+</html>

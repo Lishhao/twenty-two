@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>管理端 - 去野去发现</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent-color: #007aff; --sidebar-bg: #111; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fa; }
+        .sidebar { height: 100vh; width: 260px; position: fixed; top: 0; left: 0; background: var(--sidebar-bg); color: white; padding: 40px 25px; z-index: 100; }
+        .main-content { margin-left: 260px; padding: 50px; }
+        .stat-card { background: white; border-radius: 24px; padding: 30px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.03); transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
+        .stat-label { color: #888; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 2.2rem; font-weight: 800; color: #1a1a1a; margin-top: 10px; }
+        .glass-panel { background: white; border-radius: 24px; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+        .table th { border: none; color: #666; font-size: 0.85rem; }
+        .btn-delete { background: #fff1f0; color: #ff4d4f; border: none; padding: 6px 16px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; }
+        .nav-link { color: rgba(255,255,255,0.6); padding: 12px 0; text-decoration: none; display: block; }
+        .nav-link:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3 class="fw-800 mb-5" style="color: var(--accent-color);">admin管理端</h3>
+    <div class="nav flex-column">
+        <a class="nav-link" href="#">📊 控制面板</a>
+        <a class="nav-link" href="/">🏠 社区首页</a>
+        <form th:action="@{/logout}" method="post" class="mt-5">
+            <button type="submit" class="btn btn-outline-danger w-100 rounded-pill py-2 small">退出系统</button>
+        </form>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-800 m-0">平台实时概览</h2>
+        <span class="text-muted small">状态: <span class="text-success">● 系统正常运行</span></span>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">注册驴友</div>
+                <div class="stat-value" th:text="${userCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">精彩游记</div>
+                <div class="stat-value" th:text="${postCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">互动总量</div>
+                <div class="stat-value" th:text="${commentCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel">
+        <h5 class="fw-800 mb-4">内容审核与治理</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>标题</th>
+                    <th>作者</th>
+                    <th>地点</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="post : ${posts}">
+                    <td class="fw-bold" th:text="${post.title}"></td>
+                    <td th:text="${post.author}"></td>
+                    <td><span class="badge bg-light text-primary rounded-pill" th:text="${post.location}"></span></td>
+                    <td>
+                        <form th:action="@{'/admin/post/delete/' + ${post.id}}" method="post">
+                            <button type="submit" class="btn-delete" onclick="return confirm('确定要删除吗？')">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

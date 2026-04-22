@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>记录发现 - 去野去发现</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root { --primary-glow: conic-gradient(from 180deg at 50% 50%, #16abff33 0deg, #0885ff33 55deg, #54d6ff33 120deg, #0071ff33 160deg, transparent 360deg); --accent-color: #007aff; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8faff; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+        body::before { content: ""; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: var(--primary-glow); filter: blur(80px); z-index: -1; animation: rotateGlow 25s linear infinite; }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .create-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 32px; padding: 40px; box-shadow: 0 40px 100px rgba(0,0,0,0.05); width: 100%; max-width: 550px; }
+        .form-control { background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(0, 0, 0, 0.05); border-radius: 16px; padding: 12px 20px; transition: 0.3s; }
+        .btn-submit { background: var(--accent-color); color: white; border-radius: 100px; padding: 15px; width: 100%; font-weight: 800; border: none; box-shadow: 0 15px 30px rgba(0, 122, 255, 0.3); }
+    </style>
+</head>
+<body>
+<div class="create-card" data-aos="zoom-in">
+    <a href="/" class="text-decoration-none text-muted small fw-bold mb-3 d-block">← 返回</a>
+    <h2 class="fw-800 mb-4">记录你的<span class="text-primary">新发现</span></h2>
+    <form th:action="@{/post/save}" method="post" enctype="multipart/form-data">
+        <div class="mb-3"><label class="fw-bold small mb-2">标题</label><input type="text" name="title" class="form-control" placeholder="给旅程起个亮眼的名字" required></div>
+        <div class="mb-3"><label class="fw-bold small mb-2">地点</label><input type="text" name="location" class="form-control" placeholder="📍 哪里嗨？" required></div>
+        <div class="mb-3"><label class="fw-bold small mb-2">故事</label><textarea name="content" class="form-control" rows="4" placeholder="写下那一刻的心情" required></textarea></div>
+        <div class="mb-4"><label class="fw-bold small mb-2">封面</label><input type="file" name="image" class="form-control" required></div>
+        <button type="submit" class="btn-submit">立即分享故事</button>
+    </form>
+</div>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>AOS.init();</script>
+</body>
+</html>
