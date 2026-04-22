@@ -34,6 +34,8 @@ public class MyUserDetailsService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword()) // 这里的密码必须是数据库里存的 $2a$ 开头的加密串
                 .authorities(authorities)
+                // enabled 为空视为正常; enabled=false 直接禁止登录
+                .disabled(!(user.getEnabled() == null || user.getEnabled()))
                 .build();
     }
 }

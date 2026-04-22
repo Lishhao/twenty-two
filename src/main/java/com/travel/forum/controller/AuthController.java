@@ -45,6 +45,7 @@ public class AuthController {
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
         user.setRole("USER");  // ✅ 添加这一行：设置默认角色为普通用户
+        user.setEnabled(true);
         userRepository.save(user);
         return "redirect:/login?success";
     }

@@ -56,6 +56,9 @@
                 <div class="mb-4 d-flex align-items-center gap-3">
                     <span class="badge bg-primary rounded-pill px-3 py-2">📍 [[${post.location}]]</span>
                     <span class="text-muted fw-bold">👤 [[${post.author}]]</span>
+                    <button sec:authorize="isAuthenticated()" type="button" class="btn btn-outline-danger btn-sm rounded-pill"
+                            th:onclick="'reportPost(' + ${post.id} + ')'">举报</button>
+                    <a sec:authorize="isAnonymous()" href="/login" class="btn btn-outline-danger btn-sm rounded-pill text-decoration-none">举报</a>
                 </div>
                 <div class="content-body" style="line-height: 2; font-size: 1.15rem; color:#333; white-space: pre-wrap;" th:text="${post.content}">内容</div>
                 <div class="mt-5 pt-4 border-top">
@@ -72,13 +75,39 @@
                         <button type="submit" class="btn btn-primary btn-sm rounded-pill position-absolute" style="bottom: 10px; right: 10px;">发布</button>
                     </div>
                 </form>
-                <div th:each="comment : ${comments}" class="comment-bubble">
-                    <div class="d-flex justify-content-between mb-1">
-                        <strong class="text-primary small" th:text="${comment.author}"></strong>
+
+                <div th:fragment="commentNode(node, depth)">
+                    <div class="comment-bubble" th:style="'margin-left:' + (${depth} * 18) + 'px;' + (${depth} > 0 ? 'border-left:3px solid rgba(0,122,255,0.25); padding-left:16px;' : '')">
+                        <div class="d-flex justify-content-between mb-1 align-items-center">
+                            <div>
+                                <strong class="text-primary small" th:text="${node.comment.author}"></strong>
+                                <span th:if="${node.comment.replyTo != null && !#strings.isEmpty(node.comment.replyTo)}" class="text-muted small"> 回复 </span>
+                                <span th:if="${node.comment.replyTo != null && !#strings.isEmpty(node.comment.replyTo)}" class="text-muted small" th:text="${node.comment.replyTo}"></span>
+                            </div>
+                            <div class="d-flex gap-3 align-items-center">
+                                <details sec:authorize="isAuthenticated()">
+                                    <summary class="small text-primary" style="cursor:pointer; user-select:none;">回复</summary>
+                                    <form th:action="@{'/post/' + ${post.id} + '/comment'}" method="post" class="mt-2">
+                                        <input type="hidden" name="parentId" th:value="${node.comment.id}">
+                                        <textarea name="content" class="form-control rounded-4 p-3 border-0 shadow-sm" rows="2" th:placeholder="'回复 @' + ${node.comment.author} + '...'" required></textarea>
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-pill mt-2">回复</button>
+                                    </form>
+                                </details>
+                                <a sec:authorize="isAnonymous()" href="/login" class="small text-primary text-decoration-none">回复</a>
+
+                                <button sec:authorize="isAuthenticated()" type="button" class="btn btn-link p-0 small text-danger text-decoration-none"
+                                        th:onclick="'reportComment(' + ${node.comment.id} + ')'">举报</button>
+                                <a sec:authorize="isAnonymous()" href="/login" class="small text-danger text-decoration-none">举报</a>
+                            </div>
+                        </div>
+                        <span class="text-secondary small" th:text="${node.comment.content}"></span>
                     </div>
-                    <span class="text-secondary small" th:text="${comment.content}"></span>
+
+                    <div th:each="child : ${node.children}" th:insert="~{::commentNode(${child}, ${depth} + 1)}"></div>
                 </div>
-                <div th:if="${#lists.isEmpty(comments)}" class="text-center py-4 text-muted small">快来发布第一条评论吧 🛋️</div>
+
+                <div th:each="node : ${commentTree}" th:insert="~{::commentNode(${node}, 0)}"></div>
+                <div th:if="${#lists.isEmpty(commentTree)}" class="text-center py-4 text-muted small">快来发布第一条评论吧</div>
             </div>
         </div>
 
@@ -152,6 +181,26 @@
             .then(data => {
                 document.getElementById('like-count').innerText = data;
             });
+    }
+
+    function reportPost(postId) {
+        var reason = prompt('请输入举报原因');
+        if (!reason) return;
+        fetch('/report/post/' + postId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ reason: reason })
+        }).then(() => location.reload());
+    }
+
+    function reportComment(commentId) {
+        var reason = prompt('请输入举报原因');
+        if (!reason) return;
+        fetch('/report/comment/' + commentId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ reason: reason })
+        }).then(() => location.reload());
     }
 </script>
 

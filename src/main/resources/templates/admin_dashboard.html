@@ -70,6 +70,9 @@
                     <th>标题</th>
                     <th>作者</th>
                     <th>地点</th>
+                    <th>状态</th>
+                    <th>置顶</th>
+                    <th>加精</th>
                     <th>操作</th>
                 </tr>
                 </thead>
@@ -79,9 +82,144 @@
                     <td th:text="${post.author}"></td>
                     <td><span class="badge bg-light text-primary rounded-pill" th:text="${post.location}"></span></td>
                     <td>
-                        <form th:action="@{'/admin/post/delete/' + ${post.id}}" method="post">
-                            <button type="submit" class="btn-delete" onclick="return confirm('确定要删除吗？')">删除</button>
-                        </form>
+                        <span th:if="${post.status == 0}" class="badge bg-warning text-dark rounded-pill">待审核</span>
+                        <span th:if="${post.status == 1 || post.status == null}" class="badge bg-success rounded-pill">已发布</span>
+                        <span th:if="${post.status == 2}" class="badge bg-secondary rounded-pill">已驳回</span>
+                    </td>
+                    <td>
+                        <span th:if="${post.sticky == true}" class="badge bg-dark rounded-pill">置顶</span>
+                        <span th:if="${post.sticky != true}" class="badge bg-light text-dark rounded-pill">否</span>
+                    </td>
+                    <td>
+                        <span th:if="${post.featured == true}" class="badge bg-primary rounded-pill">加精</span>
+                        <span th:if="${post.featured != true}" class="badge bg-light text-dark rounded-pill">否</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:if="${post.status != 1}" th:action="@{'/admin/post/approve/' + ${post.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill">通过</button>
+                            </form>
+                            <form th:if="${post.status == 0 || post.status == null}" th:action="@{'/admin/post/reject/' + ${post.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">驳回</button>
+                            </form>
+
+                            <form th:action="@{'/admin/post/sticky/toggle/' + ${post.id}}" method="post">
+                                <button type="submit" class="btn btn-sm rounded-pill"
+                                        th:classappend="${post.sticky == true ? 'btn-dark' : 'btn-outline-dark'}"
+                                        th:text="${post.sticky == true ? '取消置顶' : '置顶'}"></button>
+                            </form>
+                            <form th:action="@{'/admin/post/featured/toggle/' + ${post.id}}" method="post">
+                                <button type="submit" class="btn btn-sm rounded-pill"
+                                        th:classappend="${post.featured == true ? 'btn-primary' : 'btn-outline-primary'}"
+                                        th:text="${post.featured == true ? '取消加精' : '加精'}"></button>
+                            </form>
+
+                            <form th:action="@{'/admin/post/delete/' + ${post.id}}" method="post">
+                                <button type="submit" class="btn-delete" onclick="return confirm('确定要删除吗？')">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="glass-panel mt-4">
+        <h5 class="fw-800 mb-4">用户治理</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="fw-bold" th:text="${u.username}"></td>
+                    <td>
+                        <span th:if="${u.role == 'ADMIN'}" class="badge bg-dark rounded-pill">ADMIN</span>
+                        <span th:if="${u.role != 'ADMIN'}" class="badge bg-light text-dark rounded-pill">USER</span>
+                    </td>
+                    <td>
+                        <span th:if="${u.enabled == false}" class="badge bg-danger rounded-pill">已封禁</span>
+                        <span th:if="${u.enabled == null || u.enabled == true}" class="badge bg-success rounded-pill">正常</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:if="${u.role != 'ADMIN'}" th:action="@{'/admin/user/enabled/toggle/' + ${u.id}}" method="post">
+                                <button type="submit" class="btn btn-sm rounded-pill"
+                                        th:classappend="${u.enabled == false ? 'btn-outline-success' : 'btn-outline-danger'}"
+                                        th:text="${u.enabled == false ? '解封' : '封禁'}"></button>
+                            </form>
+                            <form th:action="@{'/admin/user/delete/' + ${u.id}}" method="post">
+                                <button type="submit" class="btn-delete" onclick="return confirm('确定要注销该用户吗？')">注销</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="glass-panel mt-4">
+        <h5 class="fw-800 mb-4">举报处理</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>类型</th>
+                    <th>目标</th>
+                    <th>被举报人</th>
+                    <th>举报人</th>
+                    <th>原因</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reports}">
+                    <td>
+                        <span th:if="${r.targetType == 1}" class="badge bg-light text-dark rounded-pill">帖子</span>
+                        <span th:if="${r.targetType == 2}" class="badge bg-light text-dark rounded-pill">评论</span>
+                    </td>
+                    <td>
+                        <a th:if="${r.postId != null}" th:href="@{'/post/' + ${r.postId}}" class="text-decoration-none">查看</a>
+                        <span th:if="${r.postId == null}" class="text-muted">-</span>
+                    </td>
+                    <td th:text="${r.targetAuthor ?: '-'}"></td>
+                    <td th:text="${r.reporter}"></td>
+                    <td class="text-muted small" th:text="${r.reason}"></td>
+                    <td>
+                        <span th:if="${r.status == 0}" class="badge bg-warning text-dark rounded-pill">待处理</span>
+                        <span th:if="${r.status == 1}" class="badge bg-success rounded-pill">已处理</span>
+                        <span th:if="${r.status == 2}" class="badge bg-secondary rounded-pill">已驳回</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:if="${r.status == 0}" th:action="@{'/admin/report/resolve/' + ${r.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill">标记已处理</button>
+                            </form>
+                            <form th:if="${r.status == 0}" th:action="@{'/admin/report/reject/' + ${r.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">驳回</button>
+                            </form>
+
+                            <form th:if="${r.status == 0 && r.postId != null}" th:action="@{'/admin/report/post/status/' + ${r.id}}" method="post">
+                                <input type="hidden" name="status" value="0">
+                                <button type="submit" class="btn btn-sm btn-warning rounded-pill">改为待审核</button>
+                            </form>
+                            <form th:if="${r.status == 0 && r.postId != null}" th:action="@{'/admin/report/post/status/' + ${r.id}}" method="post">
+                                <input type="hidden" name="status" value="2">
+                                <button type="submit" class="btn btn-sm btn-danger rounded-pill">下架</button>
+                            </form>
+                            <form th:if="${r.status == 0 && r.targetAuthor != null}" th:action="@{'/admin/report/ban-target/' + ${r.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">封禁用户</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 </tbody>

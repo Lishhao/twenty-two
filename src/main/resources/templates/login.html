@@ -73,7 +73,7 @@
     <h3 class="fw-800 mb-4" style="letter-spacing: -1px;">欢迎回来</h3>
 
     <div th:if="${param.error}" class="alert alert-danger border-0 rounded-4 small mb-4">
-        用户名或密码错误，请重新输入
+        登录失败：用户名/密码错误，或账号已被封禁
     </div>
 
     <form th:action="@{/login}" method="post">

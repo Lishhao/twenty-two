@@ -2,6 +2,7 @@ package com.travel.forum.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,10 +18,14 @@ public class SecurityConfig {
         http
                 // 1. 权限配置
                 .authorizeHttpRequests(auth -> auth
-                        // 允许所有人访问的路径：首页、注册、登录、搜索、详情页、静态资源、上传的图片
-                        .requestMatchers("/", "/register", "/login", "/search", "/post/**", "/images/**", "/css/**", "/js/**").permitAll()
                         // 核心：后台管理路径，目前设置为登录即可访问（豪哥专用）
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // 发布/互动需要登录
+                        .requestMatchers(HttpMethod.POST, "/post/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/report/**").authenticated()
+                        .requestMatchers("/post/create", "/profile").authenticated()
+                        // 允许所有人访问的路径：首页、注册、登录、搜索、详情页、静态资源、上传的图片
+                        .requestMatchers(HttpMethod.GET, "/", "/register", "/login", "/search", "/post/**", "/images/**", "/css/**", "/js/**").permitAll()
                         // 其他所有请求（如发布故事、点赞、评论）都需要登录
                         .anyRequest().authenticated()
                 )

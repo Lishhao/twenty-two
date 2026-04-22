@@ -96,6 +96,18 @@
                             <span class="text-primary small fw-bold">📍 [[${post.location}]]</span>
                             <span class="text-danger small fw-bold">❤️ [[${post.likeCount ?: 0}]]</span>
                         </div>
+
+                        <div class="mb-2" th:if="${isProfile == true}">
+                            <span th:if="${post.status == 0}" class="badge bg-warning text-dark rounded-pill">待审核</span>
+                            <span th:if="${post.status == 1 || post.status == null}" class="badge bg-success rounded-pill">已发布</span>
+                            <span th:if="${post.status == 2}" class="badge bg-secondary rounded-pill">已驳回</span>
+                        </div>
+
+                        <div class="mb-2">
+                            <span th:if="${post.sticky == true}" class="badge bg-dark rounded-pill">置顶</span>
+                            <span th:if="${post.featured == true}" class="badge bg-primary rounded-pill">加精</span>
+                        </div>
+
                         <h4 class="fw-bold text-dark mb-2 text-truncate">[[${post.title}]]</h4>
                         <p class="text-muted small text-truncate-2">[[${post.content}]]</p>
                         <div class="border-top pt-3 mt-3 text-dark small fw-bold text-end">分享者: [[${post.author}]]</div>

@@ -19,5 +19,14 @@ public class User {
     private String email;
     private String avatarUrl;
     private String role;
+
+    /**
+     * 账号是否可用。
+     * true=正常, false=封禁。
+     *
+     * 注意: 历史数据在新增字段前可能为 null, 业务上按 true 处理。
+     */
+    private Boolean enabled;
+
     private LocalDateTime createTime = LocalDateTime.now();
 }

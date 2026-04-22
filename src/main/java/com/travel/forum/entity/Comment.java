@@ -14,6 +14,16 @@ public class Comment {
 
     private Long postId; // 关联的游记ID
 
+    /**
+     * 楼中楼: 父评论 ID。null 表示顶层评论。
+     */
+    private Long parentId;
+
+    /**
+     * 楼中楼: 回复目标用户名(可空)。
+     */
+    private String replyTo;
+
     private String author; // 评论者用户名
 
     @Column(columnDefinition = "TEXT")
